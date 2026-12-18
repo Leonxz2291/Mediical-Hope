@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Medical-Hope · FisioGest Domicilio</title>
+  <style>
+    :root {
+      --bg: #070d17;
+      --panel: #0f172a;
+      --panel-2: #162238;
+      --border: #25344d;
+      --text: #e5edf7;
+      --muted: #94a3b8;
+      --accent: #10b981;
+      --accent-ink: #04130e;
+      --sky: #0284c7;
+      --amber: #fbbf24;
+      --danger: #fb7185;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px;
+    }
+    .wrap { max-width: 1080px; margin: 0 auto; display: grid; gap: 16px; }
+    header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; align-items: center;
+      border-bottom: 1px solid var(--border); padding-bottom: 12px;
+    }
+    h1 { margin: 0; font-size: 1.4rem; color: var(--accent); }
+    .sub { margin: 2px 0 0; font-size: 0.85rem; color: var(--muted); }
+    .km-box { display: flex; align-items: center; gap: 8px; font-size: 0.85rem; }
+    input, select, textarea, button {
+      font: inherit;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      padding: 8px 10px;
+    }
+    button { cursor: pointer; font-weight: 600; }
+    button:hover { filter: brightness(1.08); }
+    .nav { display: flex; flex-wrap: wrap; gap: 8px; }
+    .nav button.active { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      display: grid;
+      gap: 10px;
+    }
+    .row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; align-items: center; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
+    .btn-sky { background: var(--sky); border-color: var(--sky); color: #fff; }
+    .btn-ok { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+    .pill { font-size: 0.75rem; padding: 2px 8px; border-radius: 999px; background: var(--panel-2); color: var(--muted); }
+    .money { color: #6ee7b7; font-weight: 700; }
+    .eva { color: var(--amber); font-weight: 700; }
+    .err { color: var(--danger); font-size: 0.9rem; }
+    .muted { color: var(--muted); font-size: 0.85rem; }
+    .task { display: flex; gap: 10px; align-items: flex-start; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 10px; }
+    .done { text-decoration: line-through; color: var(--muted); }
+    .actions-foot { display: flex; flex-wrap: wrap; gap: 8px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>FisioGest Domicilio · Medical-Hope</h1>
+        <p class="sub">Ruta Torreón, rentabilidad, notas SOAP y portal de tarea (guardado local en el navegador)</p>
+      </div>
+      <div class="km-box">
+        <label for="costKm">Costo/km (MXN):</label>
+        <input id="costKm" type="number" step="0.5" min="0" style="width:84px" />
+      </div>
+    </header>
+
+    <nav class="nav" id="nav"></nav>
+    <main id="app" class="grid"></main>
+
+    <footer class="actions-foot">
+      <button id="exportBtn" type="button">Exportar respaldo JSON</button>
+      <button id="resetBtn" type="button">Restaurar datos de ejemplo</button>
+    </footer>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "medical_hope_fisiogest_v1";
+    const SEED = {
+      costPerKm: 3.5,
+      tab: "ruta",
+      selectedPatientId: "p-1",
+      portalCode: "FIS-101",
+      patients: [
+        { id: "p-1", name: "Sofía Mendoza", zone: "Torreón Jardín", address: "Calzada de los Sicomoros 214, Torreón Jardín", reference: "Portón negro, tocar timbre 2 veces", distanceKm: 6.4, feePerVisit: 650, sessionsTotal: 10, sessionsUsed: 4, accessCode: "FIS-101", diagnosis: "Tendinopatía supraespinoso derecho" },
+        { id: "p-2", name: "Carlos Herrera", zone: "Centro", address: "Av. Hidalgo 520 Pte, Centro, Torreón", reference: "Edificio gris, depto 3B", distanceKm: 4.2, feePerVisit: 600, sessionsTotal: 8, sessionsUsed: 2, accessCode: "FIS-202", diagnosis: "Postoperatorio rodilla (LCA)" },
+        { id: "p-3", name: "Elena Navarro", zone: "Rincón del Marqués", address: "Privada del Marqués 88, Torreón", reference: "Caseta de vigilancia", distanceKm: 11.5, feePerVisit: 750, sessionsTotal: 6, sessionsUsed: 1, accessCode: "FIS-303", diagnosis: "Lumbalgia mecánica" }
+      ],
+      appointments: [
+        { id: "a-1", patientId: "p-1", time: "09:30", status: "Pendiente", notes: "Onda de choque + movilidad" },
+        { id: "a-2", patientId: "p-2", time: "11:30", status: "En camino", notes: "Eco MSK de control" },
+        { id: "a-3", patientId: "p-3", time: "17:00", status: "Pendiente", notes: "Tecarterapia" }
+      ],
+      soapNotes: [
+        { id: "s-1", patientId: "p-1", date: "2026-12-15", eva: 5, s: "Dolor al elevar el brazo > 90°.", o: "Arco doloroso leve.", a: "Fase subaguda favorable.", p: "Isométricos y péndulo.", m: "Eco MSK / Tecar / Onda de choque" }
+      ],
+      routines: {
+        "p-1": { eva: 4, feedback: "Molestia leve al final.", exercises: [
+          { id: "e-1", name: "Isométrico de hombro contra pared", dose: "4 × 30 seg", safety: "Detener si hay punzada.", done: true },
+          { id: "e-2", name: "Péndulo de Codman", dose: "3 × 40 seg", safety: "Sin forzar.", done: false }
+        ]},
+        "p-2": { eva: 3, feedback: "Buena tolerancia.", exercises: [
+          { id: "e-3", name: "Deslizamientos de talón", dose: "3 × 12 reps", safety: "No forzar tope.", done: true }
+        ]},
+        "p-3": { eva: 6, feedback: "Rigidez matutina.", exercises: [
+          { id: "e-4", name: "Gato-camello suave", dose: "3 × 10 reps", safety: "Evitar hiperextensión.", done: false }
+        ]}
+      }
+    };
+
+    function load() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? { ...SEED, ...JSON.parse(raw) } : structuredClone(SEED);
+      } catch {
+        return structuredClone(SEED);
+      }
+    }
+
+    let state = load();
+    function save() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+    }
+    const byId = (id) => state.patients.find((p) => p.id === id);
+    const netProfit = (p) => Number(p.feePerVisit || 0) - Number(p.distanceKm || 0) * Number(state.costPerKm || 0);
+    const esc = (s = "") => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+    const TABS = [
+      ["ruta", "Ruta del día"],
+      ["pacientes", "Pacientes y ganancia"],
+      ["soap", "Notas SOAP"],
+      ["rutinas", "Rutinas (Fisio)"],
+      ["portal", "Vista Paciente"]
+    ];
+
+    function render() {
+      document.getElementById("costKm").value = state.costPerKm;
+      const nav = document.getElementById("nav");
+      nav.innerHTML = TABS.map(([k, lbl]) =>
+        `<button type="button" class="${state.tab === k ? "active" : ""}" data-tab="${k}">${lbl}</button>`
+      ).join("");
+      nav.querySelectorAll("button").forEach((b) => {
+        b.onclick = () => { state.tab = b.dataset.tab; save(); render(); };
+      });
+
+      const app = document.getElementById("app");
+      if (state.tab === "ruta") renderRuta(app);
+      if (state.tab === "pacientes") renderPacientes(app);
+      if (state.tab === "soap") renderSoap(app);
+      if (state.tab === "rutinas") renderRutinas(app);
+      if (state.tab === "portal") renderPortal(app);
+    }
+
+    function renderRuta(app) {
+      app.className = "grid-2";
+      app.innerHTML = state.appointments.map((a) => {
+        const p = byId(a.patientId);
+        if (!p) return "";
+        return `
+          <div class="card">
+            <div class="row">
+              <div><strong class="money">${esc(a.time)}</strong> · <strong>${esc(p.name)}</strong> <span class="pill">${esc(p.zone)}</span></div>
+              <span class="money">$${netProfit(p).toFixed(0)} MXN</span>
+            </div>
+            <div class="muted">${esc(p.address)} · Ref: ${esc(p.reference)}</div>
+            <div class="muted">${esc(a.notes)} · ${p.distanceKm} km</div>
+            <div class="row">
+              <select data-appt="${a.id}">
+                ${["Pendiente", "En camino", "Completada"].map((st) => `<option ${a.status === st ? "selected" : ""}>${st}</option>`).join("")}
+              </select>
+              <div class="actions-foot">
+                <button type="button" class="btn-sky" data-maps="${esc(p.address)}">Maps</button>
+                <button type="button" class="btn-ok" data-soap="${p.id}">SOAP</button>
+              </div>
+            </div>
+          </div>`;
+      }).join("");
+
+      app.querySelectorAll("select[data-appt]").forEach((sel) => {
+        sel.onchange = () => {
+          const appt = state.appointments.find((x) => x.id === sel.dataset.appt);
+          if (appt) { appt.status = sel.value; save(); }
+        };
+      });
+      app.querySelectorAll("button[data-maps]").forEach((btn) => {
+        btn.onclick = () => window.open(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(btn.dataset.maps)}`, "_blank", "noopener");
+      });
+      app.querySelectorAll("button[data-soap]").forEach((btn) => {
+        btn.onclick = () => { state.selectedPatientId = btn.dataset.soap; state.tab = "soap"; save(); render(); };
+      });
+    }
+
+    function renderPacientes(app) {
+      app.className = "grid-2";
+      const list = state.patients.map((p) => `
+        <div class="card">
+          <div class="row"><strong>${esc(p.name)}</strong><span class="money">Neto $${netProfit(p).toFixed(0)} MXN</span></div>
+          <div class="muted">${esc(p.diagnosis)} · Código: <strong class="money">${esc(p.accessCode)}</strong></div>
+          <div class="muted">Tarifa $${p.feePerVisit} · ${p.distanceKm} km · Sesiones ${p.sessionsUsed}/${p.sessionsTotal}</div>
+        </div>`).join("");
+
+      const form = `
+        <form class="card" id="newPatientForm">
+          <strong class="money">Nuevo paciente</strong>
+          <input name="name" required placeholder="Nombre completo" />
+          <input name="address" placeholder="Dirección en Torreón" />
+          <input name="diagnosis" placeholder="Diagnóstico" />
+          <div class="grid-2">
+            <input name="distanceKm" type="number" step="0.1" value="5" placeholder="Km" />
+            <input name="feePerVisit" type="number" value="650" placeholder="Tarifa MXN" />
+          </div>
+          <button type="submit" class="btn-ok">Agregar paciente</button>
+        </form>`;
+      app.innerHTML = `<div style="display:grid;gap:12px">${list}</div>${form}`;
+
+      document.getElementById("newPatientForm").onsubmit = (e) => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        const id = "p-" + Date.now();
+        const code = "FIS-" + Math.floor(400 + Math.random() * 599);
+        const p = {
+          id,
+          name: String(fd.get("name") || "").trim(),
+          zone: "Torreón",
+          address: String(fd.get("address") || "Torreón, Coah.").trim(),
+          reference: "Por confirmar",
+          distanceKm: Number(fd.get("distanceKm") || 0),
+          feePerVisit: Number(fd.get("feePerVisit") || 0),
+          sessionsTotal: 8,
+          sessionsUsed: 0,
+          accessCode: code,
+          diagnosis: String(fd.get("diagnosis") || "Valoración inicial").trim()
+        };
+        if (!p.name) return;
+        state.patients.push(p);
+        state.appointments.push({ id: "a-" + Date.now(), patientId: id, time: "18:30", status: "Pendiente", notes: "Valoración inicial" });
+        state.routines[id] = { eva: null, feedback: "", exercises: [] };
+        state.selectedPatientId = id;
+        save(); render();
+      };
+    }
+
+    function renderSoap(app) {
+      app.className = "grid-2";
+      const p = byId(state.selectedPatientId) || state.patients[0];
+      const opts = state.patients.map((x) => `<option value="${x.id}" ${x.id === p.id ? "selected" : ""}>${esc(x.name)}</option>`).join("");
+      const notes = state.soapNotes.filter((n) => n.patientId === p.id).map((n) => `
+        <div class="card">
+          <div class="row"><span class="muted">${esc(n.date)}</span><span class="eva">EVA ${n.eva}/10</span></div>
+          <div><strong>S:</strong> ${esc(n.s || "—")} · <strong>O:</strong> ${esc(n.o || "—")}</div>
+          <div><strong>A:</strong> ${esc(n.a || "—")} · <strong>P:</strong> ${esc(n.p || "—")}</div>
+          <div class="muted">${esc(n.m || "")}</div>
+        </div>`).join("") || `<div class="card muted">Sin notas registradas para ${esc(p.name)}.</div>`;
+
+      app.innerHTML = `
+        <form class="card" id="soapForm">
+          <div class="row"><strong class="money">Nueva nota SOAP</strong><select id="soapPatient">${opts}</select></div>
+          <label class="muted">EVA (0–10): <span id="evaVal">5</span></label>
+          <input id="evaRange" type="range" min="0" max="10" value="5" />
+          <textarea name="s" rows="2" placeholder="S - Subjetivo"></textarea>
+          <textarea name="o" rows="2" placeholder="O - Objetivo"></textarea>
+          <textarea name="a" rows="2" placeholder="A - Análisis"></textarea>
+          <textarea name="p" rows="2" placeholder="P - Plan"></textarea>
+          <input name="m" placeholder="Modalidades (Eco MSK, Tecar, Onda de choque)" />
+          <button type="submit" class="btn-ok">Guardar nota y descontar sesión</button>
+        </form>
+        <div style="display:grid;gap:12px">${notes}</div>`;
+
+      const range = document.getElementById("evaRange");
+      range.oninput = () => { document.getElementById("evaVal").textContent = range.value; };
+      document.getElementById("soapPatient").onchange = (e) => { state.selectedPatientId = e.target.value; save(); render(); };
+      document.getElementById("soapForm").onsubmit = (e) => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        state.soapNotes.unshift({
+          id: "s-" + Date.now(),
+          patientId: p.id,
+          date: new Date().toISOString().slice(0, 10),
+          eva: Number(range.value),
+          s: fd.get("s"), o: fd.get("o"), a: fd.get("a"), p: fd.get("p"), m: fd.get("m")
+        });
+        p.sessionsUsed = Math.min(p.sessionsTotal, p.sessionsUsed + 1);
+        save(); render();
+      };
+    }
+
+    function renderRutinas(app) {
+      app.className = "grid-2";
+      const p = byId(state.selectedPatientId) || state.patients[0];
+      const r = state.routines[p.id] || { eva: null, feedback: "", exercises: [] };
+      const opts = state.patients.map((x) => `<option value="${x.id}" ${x.id === p.id ? "selected" : ""}>${esc(x.name)} (${esc(x.accessCode)})</option>`).join("");
+      app.innerHTML = `
+        <form class="card" id="exForm">
+          <div class="row"><strong class="money">Asignar ejercicio</strong><select id="exPatient">${opts}</select></div>
+          <input name="name" required placeholder="Nombre del ejercicio" />
+          <input name="dose" value="3 × 12 reps" placeholder="Dosis" />
+          <input name="safety" value="Detener si hay dolor agudo." placeholder="Seguridad" />
+          <button type="submit" class="btn-ok">Añadir ejercicio</button>
+        </form>
+        <div class="card">
+          <strong>Adherencia de ${esc(p.name)}</strong>
+          <div class="muted">EVA paciente: <span class="eva">${r.eva ?? "—"}</span> · ${esc(r.feedback || "Sin comentario")}</div>
+          ${r.exercises.map((ex) => `<div class="task"><div><div class="${ex.done ? "done" : ""}">${esc(ex.name)}</div><div class="muted">${esc(ex.dose)}</div></div></div>`).join("") || `<div class="muted">Sin ejercicios.</div>`}
+        </div>`;
+      document.getElementById("exPatient").onchange = (e) => { state.selectedPatientId = e.target.value; save(); render(); };
+      document.getElementById("exForm").onsubmit = (e) => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        r.exercises.push({ id: "e-" + Date.now(), name: String(fd.get("name") || "").trim(), dose: String(fd.get("dose") || "").trim(), safety: String(fd.get("safety") || "").trim(), done: false });
+        state.routines[p.id] = r;
+        save(); render();
+      };
+    }
+
+    function renderPortal(app) {
+      app.className = "";
+      const p = state.patients.find((x) => x.accessCode.toLowerCase() === state.portalCode.trim().toLowerCase());
+      const r = p ? (state.routines[p.id] || { eva: 0, feedback: "", exercises: [] }) : null;
+      app.innerHTML = `
+        <div class="card" style="max-width:640px;margin:0 auto">
+          <strong class="money">Portal del paciente</strong>
+          <div class="muted">Códigos de prueba: FIS-101, FIS-202, FIS-303</div>
+          <input id="portalInput" value="${esc(state.portalCode)}" placeholder="Código de acceso" />
+          ${!p ? `<div class="err">No se encontró paciente con ese código.</div>` : `
+            <div><strong>${esc(p.name)}</strong> · <span class="muted">${esc(p.diagnosis)}</span></div>
+            ${r.exercises.map((ex) => `
+              <label class="task">
+                <input type="checkbox" data-ex="${ex.id}" ${ex.done ? "checked" : ""} />
+                <div><div class="${ex.done ? "done" : ""}">${esc(ex.name)}</div><div class="muted">${esc(ex.dose)} · ${esc(ex.safety)}</div></div>
+              </label>`).join("")}
+            <label class="muted">EVA tras rutina (0–10)</label>
+            <input id="pEva" type="number" min="0" max="10" value="${r.eva ?? 0}" style="width:90px" />
+            <textarea id="pFeed" rows="2" placeholder="Comentario para tu fisioterapeuta">${esc(r.feedback || "")}</textarea>
+          `}
+        </div>`;
+      const inp = document.getElementById("portalInput");
+      inp.onchange = () => { state.portalCode = inp.value; save(); render(); };
+      if (p) {
+        app.querySelectorAll("input[data-ex]").forEach((cb) => {
+          cb.onchange = () => {
+            const item = r.exercises.find((x) => x.id === cb.dataset.ex);
+            if (item) { item.done = cb.checked; save(); render(); }
+          };
+        });
+        const sync = () => {
+          r.eva = Number(document.getElementById("pEva").value || 0);
+          r.feedback = document.getElementById("pFeed").value;
+          save();
+        };
+        document.getElementById("pEva").onchange = sync;
+        document.getElementById("pFeed").onchange = sync;
+      }
+    }
+
+    document.getElementById("costKm").onchange = (e) => {
+      state.costPerKm = Math.max(0, Number(e.target.value) || 0);
+      save(); render();
+    };
+    document.getElementById("exportBtn").onclick = () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "medical-hope-respaldo.json";
+      a.click();
+    };
+    document.getElementById("resetBtn").onclick = () => {
+      state = structuredClone(SEED);
+      save(); render();
+    };
+
+    render();
+  </script>
+</body>
+</html>
