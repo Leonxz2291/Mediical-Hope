@@ -3,20 +3,18 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Medical-Hope · FisioGest Domicilio</title>
+  <title>Mediical-Hope</title>
   <style>
     :root {
-      --bg: #070d17;
-      --panel: #0f172a;
-      --panel-2: #162238;
-      --border: #25344d;
-      --text: #e5edf7;
-      --muted: #94a3b8;
-      --accent: #10b981;
-      --accent-ink: #04130e;
-      --sky: #0284c7;
-      --amber: #fbbf24;
-      --danger: #fb7185;
+      --bg: #0b1220;
+      --panel: #111b2e;
+      --panel-2: #17243d;
+      --text: #eef4ff;
+      --muted: #9fb0cc;
+      --accent: #22c55e;
+      --accent-2: #38bdf8;
+      --danger: #ef4444;
+      --border: rgba(255,255,255,0.1);
     }
     * { box-sizing: border-box; }
     body {
@@ -24,367 +22,527 @@
       font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
-      padding: 16px;
     }
-    .wrap { max-width: 1080px; margin: 0 auto; display: grid; gap: 16px; }
     header {
-      display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; align-items: center;
-      border-bottom: 1px solid var(--border); padding-bottom: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 18px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
     }
-    h1 { margin: 0; font-size: 1.4rem; color: var(--accent); }
-    .sub { margin: 2px 0 0; font-size: 0.85rem; color: var(--muted); }
-    .km-box { display: flex; align-items: center; gap: 8px; font-size: 0.85rem; }
-    input, select, textarea, button {
-      font: inherit;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--panel-2);
-      color: var(--text);
-      padding: 8px 10px;
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand img, .brand .logo-fallback {
+      width: 42px; height: 42px; border-radius: 10px; object-fit: cover;
+      background: var(--accent); color: #06110a; font-weight: 800;
+      display: grid; place-items: center;
+    }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+    button, input, select, textarea {
+      font: inherit; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--panel-2); color: var(--text); padding: 9px 12px;
     }
     button { cursor: pointer; font-weight: 600; }
-    button:hover { filter: brightness(1.08); }
-    .nav { display: flex; flex-wrap: wrap; gap: 8px; }
-    .nav button.active { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+    button.primary { background: var(--accent); color: #051109; border: none; }
+    button.secondary { background: var(--accent-2); color: #051018; border: none; }
+    button.danger { background: var(--danger); color: #fff; border: none; }
+    button.active { outline: 2px solid var(--accent-2); }
+    main { max-width: 1120px; margin: 18px auto; padding: 0 16px 48px; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 14px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px; }
     .card {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px;
-      display: grid;
-      gap: 10px;
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 10px;
     }
-    .row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; align-items: center; }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
-    .btn-sky { background: var(--sky); border-color: var(--sky); color: #fff; }
-    .btn-ok { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
-    .pill { font-size: 0.75rem; padding: 2px 8px; border-radius: 999px; background: var(--panel-2); color: var(--muted); }
-    .money { color: #6ee7b7; font-weight: 700; }
-    .eva { color: var(--amber); font-weight: 700; }
-    .err { color: var(--danger); font-size: 0.9rem; }
-    .muted { color: var(--muted); font-size: 0.85rem; }
-    .task { display: flex; gap: 10px; align-items: flex-start; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 10px; }
-    .done { text-decoration: line-through; color: var(--muted); }
-    .actions-foot { display: flex; flex-wrap: wrap; gap: 8px; }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+    .muted { color: var(--muted); font-size: 0.9rem; }
+    .badge { padding: 3px 8px; border-radius: 999px; font-size: 0.8rem; background: var(--panel-2); }
+    .media-box img, .media-box video, .media-box iframe {
+      width: 100%; max-height: 240px; border-radius: 10px; border: 1px solid var(--border); background: #000;
+    }
+    .media-box iframe { height: 220px; }
+    .stack { display: flex; flex-direction: column; gap: 8px; }
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.65);
+      display: none; place-items: center; padding: 16px; z-index: 50;
+    }
+    .modal-backdrop.open { display: grid; }
+    .modal { width: 100%; max-width: 520px; background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 18px; }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <header>
+  <header>
+    <div class="brand">
+      <div id="brandLogoWrap"><div class="logo-fallback">MH</div></div>
       <div>
-        <h1>FisioGest Domicilio · Medical-Hope</h1>
-        <p class="sub">Ruta Torreón, rentabilidad, notas SOAP y portal de tarea (guardado local en el navegador)</p>
+        <div id="brandTitle" style="font-size:1.15rem;font-weight:800;">Mediical-Hope</div>
+        <div id="brandSubtitle" class="muted">Ruta, rentabilidad, notas SOAP y portal del paciente</div>
       </div>
-      <div class="km-box">
-        <label for="costKm">Costo/km (MXN):</label>
-        <input id="costKm" type="number" step="0.5" min="0" style="width:84px" />
+    </div>
+    <div class="tabs" id="tabs">
+      <button data-tab="route" class="active">Ruta del día</button>
+      <button data-tab="patients">Pacientes y ganancia</button>
+      <button data-tab="soap">Notas SOAP</button>
+      <button data-tab="routines">Rutinas y media</button>
+      <button data-tab="portal">Vista Paciente</button>
+      <button id="openBrandBtn">Diseño y logo</button>
+    </div>
+  </header>
+
+  <main>
+    <div class="toolbar">
+      <label class="muted">Costo/km (MXN):
+        <input id="costPerKm" type="number" step="0.5" min="0" style="width:88px" />
+      </label>
+      <button id="exportJsonBtn">Exportar respaldo JSON</button>
+      <button id="importJsonBtn">Importar JSON</button>
+      <input id="importFileInput" type="file" accept="application/json" hidden />
+      <button id="resetSampleBtn">Restaurar datos de ejemplo</button>
+    </div>
+
+    <section id="view-route" class="grid"></section>
+
+    <section id="view-patients" hidden>
+      <div class="grid">
+        <div class="card">
+          <h3 id="patientFormTitle" style="margin:0">Nuevo paciente</h3>
+          <input id="pName" placeholder="Nombre completo" />
+          <input id="pAddress" placeholder="Dirección en Torreón" />
+          <input id="pDiagnosis" placeholder="Diagnóstico" />
+          <div class="row">
+            <input id="pKm" type="number" step="0.1" placeholder="Km" style="flex:1" />
+            <input id="pRate" type="number" step="10" placeholder="Tarifa MXN" style="flex:1" />
+            <input id="pSessions" type="number" min="0" placeholder="Sesiones" style="flex:1" />
+          </div>
+          <div class="row">
+            <button id="savePatientBtn" class="primary">Agregar paciente</button>
+            <button id="cancelEditBtn" hidden>Cancelar</button>
+          </div>
+        </div>
+        <div id="patientsList" class="stack"></div>
       </div>
-    </header>
+    </section>
 
-    <nav class="nav" id="nav"></nav>
-    <main id="app" class="grid"></main>
+    <section id="view-soap" hidden>
+      <div class="grid">
+        <div class="card">
+          <h3 style="margin:0">Nueva nota SOAP</h3>
+          <select id="soapPatientSelect"></select>
+          <textarea id="soapS" rows="2" placeholder="S - Subjetivo"></textarea>
+          <textarea id="soapO" rows="2" placeholder="O - Objetivo"></textarea>
+          <textarea id="soapA" rows="2" placeholder="A - Análisis"></textarea>
+          <textarea id="soapP" rows="2" placeholder="P - Plan"></textarea>
+          <button id="saveSoapBtn" class="primary">Guardar nota SOAP</button>
+        </div>
+        <div id="soapList" class="stack"></div>
+      </div>
+    </section>
 
-    <footer class="actions-foot">
-      <button id="exportBtn" type="button">Exportar respaldo JSON</button>
-      <button id="resetBtn" type="button">Restaurar datos de ejemplo</button>
-    </footer>
+    <section id="view-routines" hidden>
+      <div class="grid">
+        <div class="card">
+          <h3 style="margin:0">Asignar ejercicio con imagen o video</h3>
+          <select id="routinePatientSelect"></select>
+          <input id="exName" placeholder="Nombre del ejercicio" />
+          <input id="exDose" placeholder="Series y repeticiones (ej. 3 x 12 reps)" />
+          <input id="exNote" placeholder="Precaución (ej. Detener si hay dolor agudo)" />
+          <input id="exMediaUrl" placeholder="URL de imagen, .mp4 o enlace de YouTube" />
+          <input id="exMediaFile" type="file" accept="image/*,video/*" />
+          <button id="addExerciseBtn" class="primary">Añadir ejercicio</button>
+        </div>
+        <div id="routineList" class="stack"></div>
+      </div>
+    </section>
+
+    <section id="view-portal" hidden>
+      <div class="card">
+        <div class="row">
+          <h3 style="margin:0">Portal del paciente</h3>
+          <div class="row">
+            <input id="portalCodeInput" placeholder="Código (ej. FIS-101)" style="width:160px" />
+            <button id="portalLoadBtn" class="secondary">Abrir</button>
+          </div>
+        </div>
+        <div id="portalContent" class="stack"></div>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="brandModal">
+    <div class="modal stack">
+      <h3 style="margin:0">Personalizar Mediical-Hope</h3>
+      <input id="brandTitleInput" placeholder="Nombre visible" />
+      <input id="brandSubtitleInput" placeholder="Subtítulo" />
+      <label class="muted">Logo (archivo de imagen)
+        <input id="brandLogoFile" type="file" accept="image/*" />
+      </label>
+      <div class="row">
+        <label class="muted">Color principal <input id="accentInput" type="color" value="#22c55e" /></label>
+        <label class="muted">Color secundario <input id="accent2Input" type="color" value="#38bdf8" /></label>
+      </div>
+      <div class="row">
+        <button id="saveBrandBtn" class="primary">Guardar diseño</button>
+        <button id="closeBrandBtn">Cerrar</button>
+      </div>
+    </div>
   </div>
 
   <script>
-    const STORAGE_KEY = "medical_hope_fisiogest_v1";
-    const SEED = {
-      costPerKm: 3.5,
-      tab: "ruta",
-      selectedPatientId: "p-1",
+    const STORAGE_KEY = "mediical_hope_state_v1";
+    const SAMPLE = {
+      branding: {
+        title: "Mediical-Hope",
+        subtitle: "Ruta, rentabilidad, notas SOAP y portal del paciente",
+        logoDataUrl: "",
+        accent: "#22c55e",
+        accent2: "#38bdf8"
+      },
+      costPerKm: 6,
+      editingPatientId: null,
+      activeTab: "route",
       portalCode: "FIS-101",
       patients: [
-        { id: "p-1", name: "Sofía Mendoza", zone: "Torreón Jardín", address: "Calzada de los Sicomoros 214, Torreón Jardín", reference: "Portón negro, tocar timbre 2 veces", distanceKm: 6.4, feePerVisit: 650, sessionsTotal: 10, sessionsUsed: 4, accessCode: "FIS-101", diagnosis: "Tendinopatía supraespinoso derecho" },
-        { id: "p-2", name: "Carlos Herrera", zone: "Centro", address: "Av. Hidalgo 520 Pte, Centro, Torreón", reference: "Edificio gris, depto 3B", distanceKm: 4.2, feePerVisit: 600, sessionsTotal: 8, sessionsUsed: 2, accessCode: "FIS-202", diagnosis: "Postoperatorio rodilla (LCA)" },
-        { id: "p-3", name: "Elena Navarro", zone: "Rincón del Marqués", address: "Privada del Marqués 88, Torreón", reference: "Caseta de vigilancia", distanceKm: 11.5, feePerVisit: 750, sessionsTotal: 6, sessionsUsed: 1, accessCode: "FIS-303", diagnosis: "Lumbalgia mecánica" }
+        { id: "p1", code: "FIS-101", name: "Sofía Mendoza", address: "Calzada de los Sicomoros 214, Torreón Jardín", diagnosis: "Tendinopatía supraespinoso", km: 6.4, rate: 650, sessions: 4, status: "Pendiente", time: "09:30", modality: "Onda de choque + movilidad" },
+        { id: "p2", code: "FIS-202", name: "Carlos Herrera", address: "Av. Hidalgo 520 Pte, Centro, Torreón", diagnosis: "Postoperatorio rodilla (LCA)", km: 4.2, rate: 600, sessions: 2, status: "En camino", time: "11:30", modality: "Eco MSK de control" },
+        { id: "p3", code: "FIS-303", name: "Elena Navarro", address: "Privada del Marqués 88, Rincón del Marqués", diagnosis: "Lumbalgia mecánica", km: 11.5, rate: 750, sessions: 1, status: "Pendiente", time: "17:00", modality: "Tecarterapia" }
       ],
-      appointments: [
-        { id: "a-1", patientId: "p-1", time: "09:30", status: "Pendiente", notes: "Onda de choque + movilidad" },
-        { id: "a-2", patientId: "p-2", time: "11:30", status: "En camino", notes: "Eco MSK de control" },
-        { id: "a-3", patientId: "p-3", time: "17:00", status: "Pendiente", notes: "Tecarterapia" }
-      ],
-      soapNotes: [
-        { id: "s-1", patientId: "p-1", date: "2026-12-15", eva: 5, s: "Dolor al elevar el brazo > 90°.", o: "Arco doloroso leve.", a: "Fase subaguda favorable.", p: "Isométricos y péndulo.", m: "Eco MSK / Tecar / Onda de choque" }
-      ],
+      soaps: [],
       routines: {
-        "p-1": { eva: 4, feedback: "Molestia leve al final.", exercises: [
-          { id: "e-1", name: "Isométrico de hombro contra pared", dose: "4 × 30 seg", safety: "Detener si hay punzada.", done: true },
-          { id: "e-2", name: "Péndulo de Codman", dose: "3 × 40 seg", safety: "Sin forzar.", done: false }
-        ]},
-        "p-2": { eva: 3, feedback: "Buena tolerancia.", exercises: [
-          { id: "e-3", name: "Deslizamientos de talón", dose: "3 × 12 reps", safety: "No forzar tope.", done: true }
-        ]},
-        "p-3": { eva: 6, feedback: "Rigidez matutina.", exercises: [
-          { id: "e-4", name: "Gato-camello suave", dose: "3 × 10 reps", safety: "Evitar hiperextensión.", done: false }
-        ]}
+        p1: [
+          { id: "e1", name: "Péndulo de Codman", dose: "3 x 30 seg", note: "Sin carga", media: "", done: false }
+        ]
       }
     };
 
-    function load() {
+    let state = loadState();
+
+    function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        return raw ? { ...SEED, ...JSON.parse(raw) } : structuredClone(SEED);
+        if (!raw) return structuredClone(SAMPLE);
+        return { ...structuredClone(SAMPLE), ...JSON.parse(raw) };
       } catch {
-        return structuredClone(SEED);
+        return structuredClone(SAMPLE);
       }
     }
-
-    let state = load();
-    function save() {
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     }
-    const byId = (id) => state.patients.find((p) => p.id === id);
-    const netProfit = (p) => Number(p.feePerVisit || 0) - Number(p.distanceKm || 0) * Number(state.costPerKm || 0);
-    const esc = (s = "") => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    function netIncome(p) {
+      return Math.round(Number(p.rate || 0) - Number(p.km || 0) * Number(state.costPerKm || 0));
+    }
+    function youtubeEmbed(url) {
+      const m = (url || "").match(/(?:youtu\.be\/|v=|embed\/)([A-Za-z0-9_-]{6,})/);
+      return m ? `https://www.youtube.com/embed/${m[1]}` : "";
+    }
+    function renderMedia(src) {
+      if (!src) return "";
+      const yt = youtubeEmbed(src);
+      if (yt) return `<div class="media-box"><iframe src="${yt}" allowfullscreen loading="lazy"></iframe></div>`;
+      if (src.startsWith("data:video") || /\.(mp4|webm|ogg)(\?|$)/i.test(src)) {
+        return `<div class="media-box"><video src="${src}" controls playsinline></video></div>`;
+      }
+      return `<div class="media-box"><img src="${src}" alt="Ejercicio" loading="lazy" /></div>`;
+    }
 
-    const TABS = [
-      ["ruta", "Ruta del día"],
-      ["pacientes", "Pacientes y ganancia"],
-      ["soap", "Notas SOAP"],
-      ["rutinas", "Rutinas (Fisio)"],
-      ["portal", "Vista Paciente"]
-    ];
+    function applyBranding() {
+      const b = state.branding;
+      document.title = b.title || "Mediical-Hope";
+      document.getElementById("brandTitle").textContent = b.title || "Mediical-Hope";
+      document.getElementById("brandSubtitle").textContent = b.subtitle || "";
+      document.documentElement.style.setProperty("--accent", b.accent || "#22c55e");
+      document.documentElement.style.setProperty("--accent-2", b.accent2 || "#38bdf8");
+      const wrap = document.getElementById("brandLogoWrap");
+      wrap.innerHTML = b.logoDataUrl
+        ? `<img src="${b.logoDataUrl}" alt="Logo" />`
+        : `<div class="logo-fallback">MH</div>`;
+    }
 
-    function render() {
-      document.getElementById("costKm").value = state.costPerKm;
-      const nav = document.getElementById("nav");
-      nav.innerHTML = TABS.map(([k, lbl]) =>
-        `<button type="button" class="${state.tab === k ? "active" : ""}" data-tab="${k}">${lbl}</button>`
-      ).join("");
-      nav.querySelectorAll("button").forEach((b) => {
-        b.onclick = () => { state.tab = b.dataset.tab; save(); render(); };
+    function setTab(tab) {
+      state.activeTab = tab;
+      saveState();
+      document.querySelectorAll("#tabs button[data-tab]").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.tab === tab);
       });
-
-      const app = document.getElementById("app");
-      if (state.tab === "ruta") renderRuta(app);
-      if (state.tab === "pacientes") renderPacientes(app);
-      if (state.tab === "soap") renderSoap(app);
-      if (state.tab === "rutinas") renderRutinas(app);
-      if (state.tab === "portal") renderPortal(app);
+      ["route", "patients", "soap", "routines", "portal"].forEach(name => {
+        document.getElementById(`view-${name}`).hidden = name !== tab;
+      });
+      renderAll();
     }
 
-    function renderRuta(app) {
-      app.className = "grid-2";
-      app.innerHTML = state.appointments.map((a) => {
-        const p = byId(a.patientId);
-        if (!p) return "";
+    function renderRoute() {
+      const el = document.getElementById("view-route");
+      el.innerHTML = state.patients.map(p => `
+        <div class="card">
+          <div class="row">
+            <strong>${p.time || "Cita"} · ${p.name}</strong>
+            <span class="badge">Neto $${netIncome(p)} MXN</span>
+          </div>
+          <div class="muted">${p.address}</div>
+          <div class="muted">${p.modality || p.diagnosis} · ${p.km} km · $${p.rate} MXN</div>
+          <div class="row">
+            <select onchange="updateStatus('${p.id}', this.value)">
+              ${["Pendiente", "En camino", "Completada"].map(s => `<option ${p.status===s?"selected":""}>${s}</option>`).join("")}
+            </select>
+            <button onclick="openPatientSoap('${p.id}')">SOAP</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function renderPatients() {
+      const list = document.getElementById("patientsList");
+      list.innerHTML = state.patients.map(p => `
+        <div class="card">
+          <div class="row">
+            <strong>${p.name} <span class="badge">${p.code}</span></strong>
+            <span class="badge">Neto $${netIncome(p)} MXN</span>
+          </div>
+          <div class="muted">${p.diagnosis} · ${p.address}</div>
+          <div class="muted">Tarifa $${p.rate} · ${p.km} km · Sesiones: ${p.sessions}</div>
+          <div class="row">
+            <button onclick="editPatient('${p.id}')">Editar</button>
+            <button class="danger" onclick="deletePatient('${p.id}')">Borrar</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function renderSelects() {
+      const opts = state.patients.map(p => `<option value="${p.id}">${p.name} (${p.code})</option>`).join("");
+      document.getElementById("soapPatientSelect").innerHTML = opts;
+      document.getElementById("routinePatientSelect").innerHTML = opts;
+    }
+
+    function renderSoap() {
+      const list = document.getElementById("soapList");
+      list.innerHTML = state.soaps.map(s => {
+        const p = state.patients.find(x => x.id === s.patientId);
         return `
           <div class="card">
-            <div class="row">
-              <div><strong class="money">${esc(a.time)}</strong> · <strong>${esc(p.name)}</strong> <span class="pill">${esc(p.zone)}</span></div>
-              <span class="money">$${netProfit(p).toFixed(0)} MXN</span>
-            </div>
-            <div class="muted">${esc(p.address)} · Ref: ${esc(p.reference)}</div>
-            <div class="muted">${esc(a.notes)} · ${p.distanceKm} km</div>
-            <div class="row">
-              <select data-appt="${a.id}">
-                ${["Pendiente", "En camino", "Completada"].map((st) => `<option ${a.status === st ? "selected" : ""}>${st}</option>`).join("")}
-              </select>
-              <div class="actions-foot">
-                <button type="button" class="btn-sky" data-maps="${esc(p.address)}">Maps</button>
-                <button type="button" class="btn-ok" data-soap="${p.id}">SOAP</button>
-              </div>
-            </div>
-          </div>`;
-      }).join("");
-
-      app.querySelectorAll("select[data-appt]").forEach((sel) => {
-        sel.onchange = () => {
-          const appt = state.appointments.find((x) => x.id === sel.dataset.appt);
-          if (appt) { appt.status = sel.value; save(); }
-        };
-      });
-      app.querySelectorAll("button[data-maps]").forEach((btn) => {
-        btn.onclick = () => window.open(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(btn.dataset.maps)}`, "_blank", "noopener");
-      });
-      app.querySelectorAll("button[data-soap]").forEach((btn) => {
-        btn.onclick = () => { state.selectedPatientId = btn.dataset.soap; state.tab = "soap"; save(); render(); };
-      });
-    }
-
-    function renderPacientes(app) {
-      app.className = "grid-2";
-      const list = state.patients.map((p) => `
-        <div class="card">
-          <div class="row"><strong>${esc(p.name)}</strong><span class="money">Neto $${netProfit(p).toFixed(0)} MXN</span></div>
-          <div class="muted">${esc(p.diagnosis)} · Código: <strong class="money">${esc(p.accessCode)}</strong></div>
-          <div class="muted">Tarifa $${p.feePerVisit} · ${p.distanceKm} km · Sesiones ${p.sessionsUsed}/${p.sessionsTotal}</div>
-        </div>`).join("");
-
-      const form = `
-        <form class="card" id="newPatientForm">
-          <strong class="money">Nuevo paciente</strong>
-          <input name="name" required placeholder="Nombre completo" />
-          <input name="address" placeholder="Dirección en Torreón" />
-          <input name="diagnosis" placeholder="Diagnóstico" />
-          <div class="grid-2">
-            <input name="distanceKm" type="number" step="0.1" value="5" placeholder="Km" />
-            <input name="feePerVisit" type="number" value="650" placeholder="Tarifa MXN" />
+            <div class="row"><strong>${p ? p.name : "Paciente"}</strong><span class="muted">${s.date}</span></div>
+            <div><b>S:</b> ${s.s}</div>
+            <div><b>O:</b> ${s.o}</div>
+            <div><b>A:</b> ${s.a}</div>
+            <div><b>P:</b> ${s.p}</div>
           </div>
-          <button type="submit" class="btn-ok">Agregar paciente</button>
-        </form>`;
-      app.innerHTML = `<div style="display:grid;gap:12px">${list}</div>${form}`;
-
-      document.getElementById("newPatientForm").onsubmit = (e) => {
-        e.preventDefault();
-        const fd = new FormData(e.target);
-        const id = "p-" + Date.now();
-        const code = "FIS-" + Math.floor(400 + Math.random() * 599);
-        const p = {
-          id,
-          name: String(fd.get("name") || "").trim(),
-          zone: "Torreón",
-          address: String(fd.get("address") || "Torreón, Coah.").trim(),
-          reference: "Por confirmar",
-          distanceKm: Number(fd.get("distanceKm") || 0),
-          feePerVisit: Number(fd.get("feePerVisit") || 0),
-          sessionsTotal: 8,
-          sessionsUsed: 0,
-          accessCode: code,
-          diagnosis: String(fd.get("diagnosis") || "Valoración inicial").trim()
-        };
-        if (!p.name) return;
-        state.patients.push(p);
-        state.appointments.push({ id: "a-" + Date.now(), patientId: id, time: "18:30", status: "Pendiente", notes: "Valoración inicial" });
-        state.routines[id] = { eva: null, feedback: "", exercises: [] };
-        state.selectedPatientId = id;
-        save(); render();
-      };
+        `;
+      }).join("") || `<div class="card muted">Sin notas SOAP registradas.</div>`;
     }
 
-    function renderSoap(app) {
-      app.className = "grid-2";
-      const p = byId(state.selectedPatientId) || state.patients[0];
-      const opts = state.patients.map((x) => `<option value="${x.id}" ${x.id === p.id ? "selected" : ""}>${esc(x.name)}</option>`).join("");
-      const notes = state.soapNotes.filter((n) => n.patientId === p.id).map((n) => `
+    function renderRoutines() {
+      const pid = document.getElementById("routinePatientSelect").value || state.patients[0]?.id;
+      const items = state.routines[pid] || [];
+      document.getElementById("routineList").innerHTML = items.map(e => `
         <div class="card">
-          <div class="row"><span class="muted">${esc(n.date)}</span><span class="eva">EVA ${n.eva}/10</span></div>
-          <div><strong>S:</strong> ${esc(n.s || "—")} · <strong>O:</strong> ${esc(n.o || "—")}</div>
-          <div><strong>A:</strong> ${esc(n.a || "—")} · <strong>P:</strong> ${esc(n.p || "—")}</div>
-          <div class="muted">${esc(n.m || "")}</div>
-        </div>`).join("") || `<div class="card muted">Sin notas registradas para ${esc(p.name)}.</div>`;
-
-      app.innerHTML = `
-        <form class="card" id="soapForm">
-          <div class="row"><strong class="money">Nueva nota SOAP</strong><select id="soapPatient">${opts}</select></div>
-          <label class="muted">EVA (0–10): <span id="evaVal">5</span></label>
-          <input id="evaRange" type="range" min="0" max="10" value="5" />
-          <textarea name="s" rows="2" placeholder="S - Subjetivo"></textarea>
-          <textarea name="o" rows="2" placeholder="O - Objetivo"></textarea>
-          <textarea name="a" rows="2" placeholder="A - Análisis"></textarea>
-          <textarea name="p" rows="2" placeholder="P - Plan"></textarea>
-          <input name="m" placeholder="Modalidades (Eco MSK, Tecar, Onda de choque)" />
-          <button type="submit" class="btn-ok">Guardar nota y descontar sesión</button>
-        </form>
-        <div style="display:grid;gap:12px">${notes}</div>`;
-
-      const range = document.getElementById("evaRange");
-      range.oninput = () => { document.getElementById("evaVal").textContent = range.value; };
-      document.getElementById("soapPatient").onchange = (e) => { state.selectedPatientId = e.target.value; save(); render(); };
-      document.getElementById("soapForm").onsubmit = (e) => {
-        e.preventDefault();
-        const fd = new FormData(e.target);
-        state.soapNotes.unshift({
-          id: "s-" + Date.now(),
-          patientId: p.id,
-          date: new Date().toISOString().slice(0, 10),
-          eva: Number(range.value),
-          s: fd.get("s"), o: fd.get("o"), a: fd.get("a"), p: fd.get("p"), m: fd.get("m")
-        });
-        p.sessionsUsed = Math.min(p.sessionsTotal, p.sessionsUsed + 1);
-        save(); render();
-      };
+          <div class="row"><strong>${e.name}</strong><span class="badge">${e.dose || ""}</span></div>
+          <div class="muted">${e.note || ""}</div>
+          ${renderMedia(e.media)}
+          <div class="row">
+            <span class="muted">${e.done ? "Completado por paciente" : "Pendiente"}</span>
+            <button class="danger" onclick="deleteExercise('${pid}','${e.id}')">Quitar</button>
+          </div>
+        </div>
+      `).join("") || `<div class="card muted">Sin ejercicios asignados.</div>`;
     }
 
-    function renderRutinas(app) {
-      app.className = "grid-2";
-      const p = byId(state.selectedPatientId) || state.patients[0];
-      const r = state.routines[p.id] || { eva: null, feedback: "", exercises: [] };
-      const opts = state.patients.map((x) => `<option value="${x.id}" ${x.id === p.id ? "selected" : ""}>${esc(x.name)} (${esc(x.accessCode)})</option>`).join("");
-      app.innerHTML = `
-        <form class="card" id="exForm">
-          <div class="row"><strong class="money">Asignar ejercicio</strong><select id="exPatient">${opts}</select></div>
-          <input name="name" required placeholder="Nombre del ejercicio" />
-          <input name="dose" value="3 × 12 reps" placeholder="Dosis" />
-          <input name="safety" value="Detener si hay dolor agudo." placeholder="Seguridad" />
-          <button type="submit" class="btn-ok">Añadir ejercicio</button>
-        </form>
-        <div class="card">
-          <strong>Adherencia de ${esc(p.name)}</strong>
-          <div class="muted">EVA paciente: <span class="eva">${r.eva ?? "—"}</span> · ${esc(r.feedback || "Sin comentario")}</div>
-          ${r.exercises.map((ex) => `<div class="task"><div><div class="${ex.done ? "done" : ""}">${esc(ex.name)}</div><div class="muted">${esc(ex.dose)}</div></div></div>`).join("") || `<div class="muted">Sin ejercicios.</div>`}
-        </div>`;
-      document.getElementById("exPatient").onchange = (e) => { state.selectedPatientId = e.target.value; save(); render(); };
-      document.getElementById("exForm").onsubmit = (e) => {
-        e.preventDefault();
-        const fd = new FormData(e.target);
-        r.exercises.push({ id: "e-" + Date.now(), name: String(fd.get("name") || "").trim(), dose: String(fd.get("dose") || "").trim(), safety: String(fd.get("safety") || "").trim(), done: false });
-        state.routines[p.id] = r;
-        save(); render();
-      };
-    }
-
-    function renderPortal(app) {
-      app.className = "";
-      const p = state.patients.find((x) => x.accessCode.toLowerCase() === state.portalCode.trim().toLowerCase());
-      const r = p ? (state.routines[p.id] || { eva: 0, feedback: "", exercises: [] }) : null;
-      app.innerHTML = `
-        <div class="card" style="max-width:640px;margin:0 auto">
-          <strong class="money">Portal del paciente</strong>
-          <div class="muted">Códigos de prueba: FIS-101, FIS-202, FIS-303</div>
-          <input id="portalInput" value="${esc(state.portalCode)}" placeholder="Código de acceso" />
-          ${!p ? `<div class="err">No se encontró paciente con ese código.</div>` : `
-            <div><strong>${esc(p.name)}</strong> · <span class="muted">${esc(p.diagnosis)}</span></div>
-            ${r.exercises.map((ex) => `
-              <label class="task">
-                <input type="checkbox" data-ex="${ex.id}" ${ex.done ? "checked" : ""} />
-                <div><div class="${ex.done ? "done" : ""}">${esc(ex.name)}</div><div class="muted">${esc(ex.dose)} · ${esc(ex.safety)}</div></div>
-              </label>`).join("")}
-            <label class="muted">EVA tras rutina (0–10)</label>
-            <input id="pEva" type="number" min="0" max="10" value="${r.eva ?? 0}" style="width:90px" />
-            <textarea id="pFeed" rows="2" placeholder="Comentario para tu fisioterapeuta">${esc(r.feedback || "")}</textarea>
-          `}
-        </div>`;
-      const inp = document.getElementById("portalInput");
-      inp.onchange = () => { state.portalCode = inp.value; save(); render(); };
-      if (p) {
-        app.querySelectorAll("input[data-ex]").forEach((cb) => {
-          cb.onchange = () => {
-            const item = r.exercises.find((x) => x.id === cb.dataset.ex);
-            if (item) { item.done = cb.checked; save(); render(); }
-          };
-        });
-        const sync = () => {
-          r.eva = Number(document.getElementById("pEva").value || 0);
-          r.feedback = document.getElementById("pFeed").value;
-          save();
-        };
-        document.getElementById("pEva").onchange = sync;
-        document.getElementById("pFeed").onchange = sync;
+    function renderPortal() {
+      const code = (document.getElementById("portalCodeInput").value || state.portalCode || "").trim().toUpperCase();
+      state.portalCode = code;
+      saveState();
+      const p = state.patients.find(x => x.code.toUpperCase() === code);
+      const box = document.getElementById("portalContent");
+      if (!p) {
+        box.innerHTML = `<div class="muted">No se encontró paciente con código ${code}.</div>`;
+        return;
       }
+      const items = state.routines[p.id] || [];
+      box.innerHTML = `
+        <div><strong>${p.name}</strong> · <span class="badge">${p.code}</span> · ${p.diagnosis}</div>
+        ${items.map(e => `
+          <div class="card">
+            <div class="row">
+              <label><input type="checkbox" ${e.done ? "checked" : ""} onchange="toggleDone('${p.id}','${e.id}',this.checked)" /> <b>${e.name}</b></label>
+              <span class="badge">${e.dose || ""}</span>
+            </div>
+            <div class="muted">${e.note || ""}</div>
+            ${renderMedia(e.media)}
+          </div>
+        `).join("") || `<div class="muted">Sin rutina activa.</div>`}
+      `;
     }
 
-    document.getElementById("costKm").onchange = (e) => {
-      state.costPerKm = Math.max(0, Number(e.target.value) || 0);
-      save(); render();
+    function renderAll() {
+      applyBranding();
+      document.getElementById("costPerKm").value = state.costPerKm;
+      document.getElementById("portalCodeInput").value = state.portalCode;
+      renderSelects();
+      renderRoute();
+      renderPatients();
+      renderSoap();
+      renderRoutines();
+      renderPortal();
+    }
+
+    window.updateStatus = (id, status) => {
+      const p = state.patients.find(x => x.id === id);
+      if (p) { p.status = status; saveState(); renderRoute(); }
     };
-    document.getElementById("exportBtn").onclick = () => {
+    window.openPatientSoap = (id) => {
+      setTab("soap");
+      document.getElementById("soapPatientSelect").value = id;
+    };
+    window.editPatient = (id) => {
+      const p = state.patients.find(x => x.id === id);
+      if (!p) return;
+      state.editingPatientId = id;
+      pName.value = p.name; pAddress.value = p.address; pDiagnosis.value = p.diagnosis;
+      pKm.value = p.km; pRate.value = p.rate; pSessions.value = p.sessions;
+      patientFormTitle.textContent = `Editar ${p.code}`;
+      savePatientBtn.textContent = "Guardar cambios";
+      cancelEditBtn.hidden = false;
+    };
+    window.deletePatient = (id) => {
+      const p = state.patients.find(x => x.id === id);
+      if (!p || !confirm(`¿Borrar a ${p.name} (${p.code})?`)) return;
+      state.patients = state.patients.filter(x => x.id !== id);
+      delete state.routines[id];
+      if (state.editingPatientId === id) cancelEditBtn.click();
+      saveState(); renderAll();
+    };
+    window.deleteExercise = (pid, eid) => {
+      state.routines[pid] = (state.routines[pid] || []).filter(x => x.id !== eid);
+      saveState(); renderRoutines();
+    };
+    window.toggleDone = (pid, eid, done) => {
+      const e = (state.routines[pid] || []).find(x => x.id === eid);
+      if (e) { e.done = done; saveState(); }
+    };
+
+    savePatientBtn.onclick = () => {
+      const name = pName.value.trim();
+      if (!name) return;
+      if (state.editingPatientId) {
+        const p = state.patients.find(x => x.id === state.editingPatientId);
+        if (p) {
+          p.name = name; p.address = pAddress.value.trim(); p.diagnosis = pDiagnosis.value.trim();
+          p.km = Number(pKm.value || 0); p.rate = Number(pRate.value || 0); p.sessions = Number(pSessions.value || 0);
+        }
+        cancelEditBtn.click();
+      } else {
+        const id = "p" + Date.now();
+        const code = "FIS-" + Math.floor(400 + Math.random() * 599);
+        state.patients.push({
+          id, code, name,
+          address: pAddress.value.trim() || "Torreón, Coahuila",
+          diagnosis: pDiagnosis.value.trim() || "Valoración inicial",
+          km: Number(pKm.value || 5), rate: Number(pRate.value || 650),
+          sessions: Number(pSessions.value || 0), status: "Pendiente", time: "Por asignar", modality: "Domicilio"
+        });
+        state.routines[id] = [];
+        pName.value = pAddress.value = pDiagnosis.value = pKm.value = pRate.value = pSessions.value = "";
+      }
+      saveState(); renderAll();
+    };
+
+    cancelEditBtn.onclick = () => {
+      state.editingPatientId = null;
+      patientFormTitle.textContent = "Nuevo paciente";
+      savePatientBtn.textContent = "Agregar paciente";
+      cancelEditBtn.hidden = true;
+      pName.value = pAddress.value = pDiagnosis.value = pKm.value = pRate.value = pSessions.value = "";
+    };
+
+    saveSoapBtn.onclick = () => {
+      const patientId = soapPatientSelect.value;
+      if (!patientId) return;
+      state.soaps.unshift({
+        id: "s" + Date.now(), patientId, date: new Date().toLocaleString("es-MX"),
+        s: soapS.value.trim(), o: soapO.value.trim(), a: soapA.value.trim(), p: soapP.value.trim()
+      });
+      soapS.value = soapO.value = soapA.value = soapP.value = "";
+      saveState(); renderSoap();
+    };
+
+    addExerciseBtn.onclick = async () => {
+      const pid = routinePatientSelect.value;
+      const name = exName.value.trim();
+      if (!pid || !name) return;
+      let media = exMediaUrl.value.trim();
+      const file = exMediaFile.files[0];
+      if (file) {
+        media = await new Promise(res => {
+          const r = new FileReader();
+          r.onload = () => res(r.result);
+          r.readAsDataURL(file);
+        });
+      }
+      state.routines[pid] = state.routines[pid] || [];
+      state.routines[pid].push({ id: "e" + Date.now(), name, dose: exDose.value.trim(), note: exNote.value.trim(), media, done: false });
+      exName.value = exDose.value = exNote.value = exMediaUrl.value = "";
+      exMediaFile.value = "";
+      saveState(); renderRoutines();
+    };
+
+    routinePatientSelect.onchange = renderRoutines;
+    costPerKm.onchange = () => { state.costPerKm = Number(costPerKm.value || 0); saveState(); renderRoute(); renderPatients(); };
+    portalLoadBtn.onclick = renderPortal;
+
+    openBrandBtn.onclick = () => {
+      brandTitleInput.value = state.branding.title;
+      brandSubtitleInput.value = state.branding.subtitle;
+      accentInput.value = state.branding.accent;
+      accent2Input.value = state.branding.accent2;
+      brandModal.classList.add("open");
+    };
+    closeBrandBtn.onclick = () => brandModal.classList.remove("open");
+    saveBrandBtn.onclick = async () => {
+      state.branding.title = brandTitleInput.value.trim() || "Mediical-Hope";
+      state.branding.subtitle = brandSubtitleInput.value.trim();
+      state.branding.accent = accentInput.value;
+      state.branding.accent2 = accent2Input.value;
+      const file = brandLogoFile.files[0];
+      if (file) {
+        state.branding.logoDataUrl = await new Promise(res => {
+          const r = new FileReader();
+          r.onload = () => res(r.result);
+          r.readAsDataURL(file);
+        });
+      }
+      brandModal.classList.remove("open");
+      saveState(); renderAll();
+    };
+
+    exportJsonBtn.onclick = () => {
       const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
-      a.download = "medical-hope-respaldo.json";
+      a.download = "mediical-hope-respaldo.json";
       a.click();
     };
-    document.getElementById("resetBtn").onclick = () => {
-      state = structuredClone(SEED);
-      save(); render();
+    importJsonBtn.onclick = () => importFileInput.click();
+    importFileInput.onchange = async () => {
+      const f = importFileInput.files[0];
+      if (!f) return;
+      state = { ...structuredClone(SAMPLE), ...JSON.parse(await f.text()) };
+      saveState(); renderAll();
+    };
+    resetSampleBtn.onclick = () => {
+      if (!confirm("¿Restaurar datos de ejemplo?")) return;
+      state = structuredClone(SAMPLE);
+      saveState(); renderAll();
     };
 
-    render();
+    document.querySelectorAll("#tabs button[data-tab]").forEach(btn => {
+      btn.onclick = () => setTab(btn.dataset.tab);
+    });
+
+    setTab(state.activeTab || "route");
   </script>
 </body>
 </html>
